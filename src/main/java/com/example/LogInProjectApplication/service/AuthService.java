@@ -2,42 +2,60 @@ package com.example.LogInProjectApplication.service;
 
 import com.example.LogInProjectApplication.entity.User;
 import com.example.LogInProjectApplication.repository.UserRepository;
-import lombok.Data;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Service
 public class AuthService {
 
     @Autowired
-
     private UserRepository userRepository;
 
-    public User registerUser(User user){
+    @Autowired
+    private BCryptPasswordEncoder passwordEncoder;
+    public List<User> getAllUsers() {
+        return userRepository.findAll();
+    }
 
-        if(userRepository.existsByEmail(user.getEmail())){
+
+    public User registerUser(User user) {
+
+        if (userRepository.existsByEmail(user.getEmail())) {
             throw new RuntimeException("Email already exists");
         }
 
-        if(userRepository.existsByUsername(user.getUsername())){
+        if (userRepository.existsByUsername(user.getUsername())) {
             throw new RuntimeException("Username already exists");
         }
 
-        User savedUser = userRepository.save(user);
+        // Encrypt password
+        user.setPassword(
+                passwordEncoder.encode(user.getPassword())
+        );
 
-        return savedUser;
-
+        return userRepository.save(user);
     }
+
+
     public User loginUser(User user) {
+
         User userInDb = userRepository.findByEmail(user.getEmail());
 
-        if(userInDb == null){
+        if (userInDb == null) {
             throw new RuntimeException("User not found");
         }
-        if(!userInDb.getPassword().equals(user.getPassword())){
+
+        if (!passwordEncoder.matches(
+                user.getPassword(),
+                userInDb.getPassword()
+        )) {
             throw new RuntimeException("Incorrect password");
         }
+
+
         return userInDb;
     }
 }
-
