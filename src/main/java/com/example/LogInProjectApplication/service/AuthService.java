@@ -25,6 +25,7 @@ public class AuthService {
 
         if (userRepository.existsByEmail(user.getEmail())) {
             throw new RuntimeException("Email already exists");
+
         }
 
         if (userRepository.existsByUsername(user.getUsername())) {
@@ -35,6 +36,7 @@ public class AuthService {
         user.setPassword(
                 passwordEncoder.encode(user.getPassword())
         );
+        System.out.println("Registering new user with email: " + user.getEmail() + "and passwprd" + user.getPassword());
 
         return userRepository.save(user);
     }
@@ -46,6 +48,7 @@ public class AuthService {
 
         if (userInDb == null) {
             throw new RuntimeException("User not found");
+
         }
 
         if (!passwordEncoder.matches(

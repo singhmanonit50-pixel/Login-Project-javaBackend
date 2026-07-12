@@ -47,6 +47,7 @@ public class AuthController {
         List<User> users = authService.getAllUsers();
 
         return new ResponseEntity<>(users, HttpStatus.OK);
+
     }
 
     @PostMapping("/login")
@@ -59,6 +60,7 @@ public class AuthController {
             return new ResponseEntity<>(
                     "Login Successfully",
                     HttpStatus.OK
+
             );
 
         } catch (Exception e) {
